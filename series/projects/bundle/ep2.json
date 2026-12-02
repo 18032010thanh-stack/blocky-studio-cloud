@@ -1,0 +1,764 @@
+{
+ "shots": {
+  "fps": 30,
+  "width": 720,
+  "height": 1280,
+  "shots": [
+   {
+    "id": "e2_wide",
+    "frames": 96,
+    "set": "fireCourtyard",
+    "look": "NIGHT_EMBER",
+    "actors": [
+     {
+      "character": "jax",
+      "pos": [
+       0,
+       3
+      ],
+      "yaw": 0,
+      "faces": [
+       {
+        "f": 0,
+        "v": "worried"
+       }
+      ],
+      "blink": true,
+      "contactShadow": 0.7
+     },
+     {
+      "character": "tien",
+      "pos": [
+       -2,
+       0
+      ],
+      "yaw": 30,
+      "faces": [
+       {
+        "f": 0,
+        "v": "blank"
+       }
+      ],
+      "blink": true,
+      "contactShadow": 0.6
+     }
+    ],
+    "camera": {
+     "fov": 50,
+     "keys": [
+      {
+       "f": 0,
+       "pos": [
+        -2.6,
+        7,
+        12.5
+       ],
+       "target": [
+        0,
+        4.2,
+        1.5
+       ],
+       "ease": "easeInOutSine"
+      },
+      {
+       "f": 52,
+       "pos": [
+        -1,
+        6.2,
+        7.6
+       ],
+       "target": [
+        0,
+        4.4,
+        2.8
+       ],
+       "ease": "easeInOutSine"
+      },
+      {
+       "f": 92,
+       "pos": [
+        0.5,
+        4.5,
+        8
+       ],
+       "target": [
+        0,
+        4.45,
+        3
+       ],
+       "ease": "easeInOutSine"
+      }
+     ]
+    },
+    "shadow": {
+     "focus": [
+      0,
+      0,
+      0
+     ],
+     "extent": 30
+    },
+    "vfx": [
+     {
+      "type": "embers",
+      "count": 200,
+      "box": [
+       36,
+       14,
+       40
+      ],
+      "centre": [
+       0,
+       5,
+       -8
+      ]
+     }
+    ],
+    "motionBlur": "auto",
+    "setParams": {
+     "door": {
+      "open": 0.55
+     }
+    }
+   },
+   {
+    "id": "e2_tien",
+    "frames": 66,
+    "set": "fireCourtyard",
+    "look": "NIGHT_EMBER",
+    "actors": [
+     {
+      "character": "tien",
+      "pos": [
+       -2,
+       0
+      ],
+      "yaw": 35,
+      "faces": [
+       {
+        "f": 0,
+        "v": "blank"
+       },
+       {
+        "f": 10,
+        "v": "neutralTalk"
+       },
+       {
+        "f": 46,
+        "v": "smug"
+       }
+      ],
+      "talk": [
+       [
+        10,
+        42
+       ]
+      ],
+      "blink": true,
+      "contactShadow": 0.6
+     },
+     {
+      "character": "jax",
+      "pos": [
+       0,
+       3
+      ],
+      "yaw": 180,
+      "faces": [
+       {
+        "f": 0,
+        "v": "neutralTalk"
+       }
+      ],
+      "blink": true,
+      "contactShadow": 0.5
+     }
+    ],
+    "camera": {
+     "fov": 35,
+     "keys": [
+      {
+       "f": 0,
+       "pos": [
+        5.541,
+        4.6,
+        10.092
+       ],
+       "target": [
+        0,
+        4.7,
+        3
+       ],
+       "ease": "easeInOutSine"
+      },
+      {
+       "f": 62,
+       "pos": [
+        5.511,
+        4.6,
+        9.339
+       ],
+       "target": [
+        0,
+        4.7,
+        3
+       ],
+       "ease": "easeInOutSine"
+      }
+     ]
+    },
+    "shadow": {
+     "focus": [
+      0,
+      0,
+      2
+     ],
+     "extent": 16
+    },
+    "vfx": [
+     {
+      "type": "embers",
+      "count": 120,
+      "box": [
+       16,
+       10,
+       18
+      ],
+      "centre": [
+       0,
+       4,
+       3
+      ]
+     }
+    ],
+    "setParams": {
+     "door": {
+      "open": 0.55
+     }
+    }
+   },
+   {
+    "id": "e2_jax",
+    "frames": 84,
+    "set": "fireCourtyard",
+    "look": "NIGHT_EMBER",
+    "actors": [
+     {
+      "character": "jax",
+      "pos": [
+       0,
+       3
+      ],
+      "yaw": 0,
+      "faces": [
+       {
+        "f": 0,
+        "v": "worried"
+       },
+       {
+        "f": 20,
+        "v": "neutralTalk"
+       },
+       {
+        "f": 50,
+        "v": "worried"
+       },
+       {
+        "f": 66,
+        "v": "grittedAngry"
+       }
+      ],
+      "talk": [
+       [
+        20,
+        48
+       ]
+      ],
+      "blink": true,
+      "contactShadow": 0.6
+     },
+     {
+      "character": "tien",
+      "pos": [
+       -2,
+       0
+      ],
+      "yaw": 30,
+      "faces": [
+       {
+        "f": 0,
+        "v": "blank"
+       }
+      ],
+      "blink": true,
+      "contactShadow": 0.5
+     }
+    ],
+    "camera": {
+     "fov": 35,
+     "keys": [
+      {
+       "f": 0,
+       "pos": [
+        -4.749,
+        4.55,
+        6.985
+       ],
+       "target": [
+        0,
+        4.55,
+        3
+       ],
+       "ease": "easeInOutSine"
+      },
+      {
+       "f": 80,
+       "pos": [
+        -4.169,
+        4.52,
+        6.887
+       ],
+       "target": [
+        0,
+        4.55,
+        3
+       ],
+       "ease": "easeInOutSine"
+      }
+     ]
+    },
+    "shadow": {
+     "focus": [
+      0,
+      0,
+      2
+     ],
+     "extent": 14
+    },
+    "vfx": [
+     {
+      "type": "embers",
+      "count": 120,
+      "box": [
+       16,
+       10,
+       18
+      ],
+      "centre": [
+       0,
+       4,
+       3
+      ]
+     }
+    ],
+    "setParams": {
+     "door": {
+      "open": 0.55
+     }
+    }
+   },
+   {
+    "id": "e2_gate",
+    "frames": 96,
+    "set": "fireCourtyard",
+    "look": "NIGHT_EMBER",
+    "actors": [
+     {
+      "character": "jax",
+      "pos": [
+       -3.4,
+       -4.4
+      ],
+      "yaw": -90,
+      "faces": [
+       {
+        "f": 0,
+        "v": "hollowShock"
+       }
+      ],
+      "blink": true,
+      "contactShadow": 0.6
+     },
+     {
+      "character": "tien",
+      "pos": [
+       1.4,
+       2.4
+      ],
+      "yaw": 10,
+      "faces": [
+       {
+        "f": 0,
+        "v": "blank"
+       }
+      ],
+      "blink": true,
+      "contactShadow": 0.6
+     }
+    ],
+    "camera": {
+     "fov": 50,
+     "keys": [
+      {
+       "f": 0,
+       "pos": [
+        -3.2,
+        4.7,
+        8.4
+       ],
+       "target": [
+        1.4,
+        4.35,
+        2.4
+       ],
+       "ease": "easeInOutSine"
+      },
+      {
+       "f": 92,
+       "pos": [
+        -1.6,
+        8,
+        12
+       ],
+       "target": [
+        1,
+        3.6,
+        -6
+       ],
+       "ease": "easeInOutSine"
+      }
+     ]
+    },
+    "shadow": {
+     "focus": [
+      0,
+      0,
+      -8
+     ],
+     "extent": 32
+    },
+    "vfx": [
+     {
+      "type": "embers",
+      "count": 220,
+      "box": [
+       40,
+       14,
+       40
+      ],
+      "centre": [
+       0,
+       5,
+       -8
+      ]
+     },
+     {
+      "type": "steam",
+      "count": 80,
+      "pos": [
+       0,
+       0,
+       -22
+      ],
+      "spread": 8,
+      "rise": 9,
+      "size": 3.2,
+      "period": 120,
+      "color": "#8a8a96"
+     }
+    ],
+    "motionBlur": "auto",
+    "setParams": {
+     "door": {
+      "open": 0.9
+     }
+    }
+   },
+   {
+    "id": "e2_after",
+    "frames": 66,
+    "set": "fireCourtyard",
+    "look": "NIGHT_EMBER",
+    "actors": [
+     {
+      "character": "jax",
+      "pos": [
+       0.5,
+       -4
+      ],
+      "yaw": 0,
+      "faces": [
+       {
+        "f": 0,
+        "v": "scream"
+       },
+       {
+        "f": 26,
+        "v": "eyesClosedTalk"
+       },
+       {
+        "f": 54,
+        "v": "worried"
+       }
+      ],
+      "talk": [
+       [
+        26,
+        52
+       ]
+      ],
+      "blink": true,
+      "contactShadow": 0.7
+     },
+     {
+      "character": "tien",
+      "pos": [
+       3.5,
+       -2
+      ],
+      "yaw": -25,
+      "faces": [
+       {
+        "f": 0,
+        "v": "deadpan"
+       }
+      ],
+      "blink": false,
+      "contactShadow": 0.2
+     }
+    ],
+    "camera": {
+     "fov": 40,
+     "keys": [
+      {
+       "f": 0,
+       "pos": [
+        2.394,
+        4.5,
+        2.577
+       ],
+       "target": [
+        0,
+        4.4,
+        -4
+       ],
+       "ease": "easeInOutSine"
+      },
+      {
+       "f": 62,
+       "pos": [
+        1.977,
+        4.2,
+        2.084
+       ],
+       "target": [
+        0,
+        4.4,
+        -4
+       ],
+       "ease": "easeInOutSine"
+      }
+     ]
+    },
+    "shadow": {
+     "focus": [
+      0,
+      0,
+      -2
+     ],
+     "extent": 16
+    },
+    "vfx": [
+     {
+      "type": "embers",
+      "count": 150,
+      "box": [
+       20,
+       12,
+       20
+      ],
+      "centre": [
+       0,
+       4,
+       -2
+      ]
+     }
+    ],
+    "setParams": {
+     "door": {
+      "open": 0.55
+     }
+    }
+   }
+  ],
+  "cast": {
+   "jax": {
+    "skin": "#F5CDB0",
+    "hair": {
+     "style": "sidePart",
+     "color": "#4A3226"
+    },
+    "outfit": {
+     "torso": {
+      "kind": "plain",
+      "color": "#1F6FEB"
+     },
+     "sleeves": {
+      "color": "#1F6FEB"
+     },
+     "legs": {
+      "color": "#2B2D33",
+      "shoes": "#FFFFFF"
+     }
+    }
+   },
+   "ba": {
+    "skin": "#E8C0A0",
+    "hair": {
+     "style": "bun",
+     "color": "#CFC7BC"
+    },
+    "outfit": {
+     "torso": {
+      "kind": "coat",
+      "color": "#4A3A55",
+      "trim": "#D9CBB4"
+     },
+     "sleeves": {
+      "color": "#4A3A55",
+      "length": 0.4
+     },
+     "legs": {
+      "color": "#3A3038",
+      "shoes": "#4A3A34"
+     }
+    }
+   },
+   "tien": {
+    "skin": "#B4ADA6",
+    "hair": {
+     "style": "long",
+     "color": "#14100E"
+    },
+    "outfit": {
+     "torso": {
+      "kind": "coat",
+      "color": "#17151A",
+      "trim": "#7A6A46"
+     },
+     "sleeves": {
+      "color": "#17151A"
+     },
+     "legs": {
+      "color": "#101014",
+      "shoes": "#08080A"
+     }
+    }
+   },
+   "bin": {
+    "skin": "#D9AE8C",
+    "hair": {
+     "style": "sidePart",
+     "color": "#2A1E18"
+    },
+    "outfit": {
+     "torso": {
+      "kind": "plain",
+      "color": "#7A5C3A"
+     },
+     "legs": {
+      "color": "#22242A",
+      "shoes": "#1A1A1E"
+     }
+    }
+   }
+  }
+ },
+ "captions": [
+  {
+   "w": "Bin",
+   "f": 100
+  },
+  {
+   "w": "chưa",
+   "f": 103
+  },
+  {
+   "w": "đủ",
+   "f": 106
+  },
+  {
+   "w": "tuổi",
+   "f": 109
+  },
+  {
+   "w": "người",
+   "f": 160
+  },
+  {
+   "w": "ta",
+   "f": 163
+  },
+  {
+   "w": "cần",
+   "f": 166
+  },
+  {
+   "w": "một",
+   "f": 169
+  },
+  {
+   "w": "cái",
+   "f": 172
+  },
+  {
+   "w": "tên",
+   "f": 175
+  },
+  {
+   "w": "khác",
+   "f": 178
+  },
+  {
+   "w": "tên",
+   "f": 256
+  },
+  {
+   "w": "của",
+   "f": 259
+  },
+  {
+   "w": "bà",
+   "f": 262
+  },
+  {
+   "w": "thì",
+   "f": 265
+  },
+  {
+   "w": "không",
+   "f": 268
+  },
+  {
+   "w": "và",
+   "f": 330
+  },
+  {
+   "w": "tôi",
+   "f": 333
+  },
+  {
+   "w": "đã",
+   "f": 336
+  },
+  {
+   "w": "gật",
+   "f": 339
+  },
+  {
+   "w": "đầu",
+   "f": 342
+  }
+ ],
+ "audio": null
+}

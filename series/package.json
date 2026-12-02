@@ -1,0 +1,32 @@
+{
+  "name": "blocky-story-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Blocky-avatar story shorts rendered entirely in code (Three.js + Remotion).",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "validate": "tsx scripts/validate.ts",
+    "audit": "tsx scripts/audit.ts",
+    "render:ep1": "remotion render src/index.ts Final out/ep1.mp4 --props=projects/bundle/ep1.json --gl=angle",
+    "render:ep2": "remotion render src/index.ts Final out/ep2.mp4 --props=projects/bundle/ep2.json --gl=angle",
+    "render:ep3": "remotion render src/index.ts Final out/ep3.mp4 --props=projects/bundle/ep3.json --gl=angle",
+    "render:ep4": "remotion render src/index.ts Final out/ep4.mp4 --props=projects/bundle/ep4.json --gl=angle"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.545",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.545",
+    "three": "0.187.0",
+    "tsx": "^4.23.15",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/three": "0.187.0",
+    "typescript": "5.9.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true
+  }
+}

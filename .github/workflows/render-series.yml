@@ -1,0 +1,119 @@
+name: JAX series - Node cloud render
+
+on:
+  push:
+    branches: [series-render]
+    paths:
+      - series/**
+      - .github/workflows/render-series.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jax-series-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        ep: [ep1, ep2, ep3, ep4]
+    env:
+      EP: ${{ matrix.ep }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: series/package-lock.json
+      - name: Install Chrome and media system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libnss3 libnspr4 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 fonts-dejavu-core ffmpeg >/dev/null
+      - name: Install engine
+        working-directory: series
+        run: |
+          set -euo pipefail
+          npm ci --no-audit --no-fund
+          npx --no-install tsc --noEmit
+      - name: Validate and audit episode
+        working-directory: series
+        run: |
+          set -euo pipefail
+          npx --no-install tsx scripts/validate.ts "projects/bundle/$EP.json"
+          npx --no-install tsx scripts/audit.ts "projects/bundle/$EP.json"
+      - name: Render episode
+        working-directory: series
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          npx --no-install remotion render src/index.ts Final "out/$EP.mp4" \
+            --props="projects/bundle/$EP.json" --gl=swangle --concurrency=2 \
+            --image-format=jpeg --crf=18
+      - name: Verify episode frame count
+        working-directory: series
+        run: |
+          set -euo pipefail
+          want=$(node -e "const j=require('./projects/bundle/$EP.json');console.log(j.shots.shots.reduce((a,s)=>a+s.frames,0))")
+          got=$(ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of default=nw=1:nk=1 "out/$EP.mp4")
+          echo "$EP expected=$want rendered=$got"
+          test "$want" = "$got"
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,codec_name -of default=nw=1 "out/$EP.mp4"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: series-${{ matrix.ep }}
+          path: series/out/${{ matrix.ep }}.mp4
+          if-no-files-found: error
+          retention-days: 7
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: series-ep*
+          path: parts
+          merge-multiple: true
+      - name: Join the four episodes
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+          mkdir -p delivery
+          for ep in ep1 ep2 ep3 ep4; do test -s "parts/$ep.mp4"; printf "file '%s'\n" "parts/$ep.mp4" >> concat.txt; done
+          ffmpeg -v error -f concat -safe 0 -i concat.txt -an -c copy -movflags +faststart delivery/jax_series.mp4
+          ffprobe -v error -show_streams -show_format -of json delivery/jax_series.mp4 > delivery/ffprobe.json
+          python3 - <<'PY'
+          import json
+          from fractions import Fraction
+          j = json.load(open('delivery/ffprobe.json'))
+          v = next(x for x in j['streams'] if x['codec_type'] == 'video')
+          assert (v['width'], v['height']) == (720, 1280), (v['width'], v['height'])
+          assert Fraction(v['avg_frame_rate']) == 30, v['avg_frame_rate']
+          assert int(v['nb_frames']) == 1442, v['nb_frames']
+          assert v['codec_name'] == 'h264', v['codec_name']
+          assert abs(float(j['format']['duration']) - 1442 / 30) < 0.2, j['format']['duration']
+          print('verified', v['nb_frames'], 'frames')
+          PY
+          ffmpeg -v error -i delivery/jax_series.mp4 -vf "select='eq(n,0)+eq(n,114)+eq(n,229)+eq(n,300)+eq(n,432)+eq(n,637)+eq(n,720)+eq(n,860)+eq(n,1039)+eq(n,1140)+eq(n,1300)+eq(n,1441)',scale=240:427,tile=4x3" -frames:v 1 delivery/qa-series.jpg
+          (cd delivery && sha256sum jax_series.mp4 > video.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jax-series-final
+          path: |
+            delivery/jax_series.mp4
+            delivery/ffprobe.json
+            delivery/qa-series.jpg
+            delivery/video.sha256
+          if-no-files-found: error
+          retention-days: 7
