@@ -1,0 +1,618 @@
+{
+ "shots": {
+  "fps": 30,
+  "width": 720,
+  "height": 1280,
+  "shots": [
+   {
+    "id": "01_mat",
+    "frames": 45,
+    "set": "fireStreet",
+    "setParams": {
+     "flames": true,
+     "houses": {
+      "lit": 0.7
+     }
+    },
+    "look": "DUSK_MAGENTA",
+    "actors": [
+     {
+      "character": "bin",
+      "pos": [
+       0,
+       0
+      ],
+      "yaw": 8,
+      "faces": [
+       {
+        "f": 0,
+        "v": "neutralTalk"
+       }
+      ],
+      "talk": [
+       [
+        0,
+        44
+       ]
+      ]
+     }
+    ],
+    "camera": {
+     "fov": 30,
+     "keys": [
+      {
+       "f": 0,
+       "pos": [
+        1.1,
+        5.6,
+        14.2
+       ],
+       "target": [
+        0,
+        3.35,
+        0
+       ]
+      },
+      {
+       "f": 44,
+       "pos": [
+        0.75,
+        5.5,
+        13.4
+       ],
+       "target": [
+        0,
+        3.3,
+        0
+       ]
+      }
+     ]
+    },
+    "shadow": {
+     "focus": [
+      0,
+      0,
+      0
+     ],
+     "extent": 16
+    }
+   },
+   {
+    "id": "02_mo",
+    "frames": 60,
+    "set": "fireStreet",
+    "setParams": {
+     "flames": true,
+     "houses": {
+      "lit": 0.7
+     }
+    },
+    "look": "DUSK_MAGENTA",
+    "actors": [
+     {
+      "character": "bin",
+      "pos": [
+       0,
+       0
+      ],
+      "yaw": 8,
+      "faces": [
+       {
+        "f": 0,
+        "v": "neutralTalk"
+       }
+      ],
+      "talk": [
+       [
+        0,
+        18
+       ]
+      ]
+     },
+     {
+      "character": "ma",
+      "pos": [
+       2.6,
+       -1.1
+      ],
+      "yaw": -32,
+      "faces": [
+       {
+        "f": 0,
+        "v": "worried"
+       },
+       {
+        "f": 40,
+        "v": "blank"
+       }
+      ]
+     }
+    ],
+    "camera": {
+     "fov": 62,
+     "keys": [
+      {
+       "f": 0,
+       "pos": [
+        0.75,
+        5.5,
+        13.4
+       ],
+       "target": [
+        0,
+        3.3,
+        0
+       ]
+      },
+      {
+       "f": 52,
+       "pos": [
+        5.6,
+        11.5,
+        17.5
+       ],
+       "target": [
+        0.4,
+        3.2,
+        -0.6
+       ]
+      },
+      {
+       "f": 59,
+       "pos": [
+        6.4,
+        11.7,
+        17.4
+       ],
+       "target": [
+        0.4,
+        3.2,
+        -0.6
+       ]
+      }
+     ]
+    },
+    "shadow": {
+     "focus": [
+      1,
+      0,
+      -1
+     ],
+     "extent": 20
+    }
+   },
+   {
+    "id": "03_luot",
+    "frames": 90,
+    "set": "fireStreet",
+    "setParams": {
+     "flames": true,
+     "houses": {
+      "lit": 0.7
+     }
+    },
+    "look": "DUSK_MAGENTA",
+    "actors": [
+     {
+      "character": "bin",
+      "pos": [
+       0,
+       0
+      ],
+      "yaw": 8,
+      "faces": [
+       {
+        "f": 0,
+        "v": "neutralTalk"
+       }
+      ],
+      "talk": [
+       [
+        0,
+        40
+       ]
+      ]
+     },
+     {
+      "character": "ma",
+      "pos": [
+       2.6,
+       -1.1
+      ],
+      "yaw": -32,
+      "faces": [
+       {
+        "f": 0,
+        "v": "blank"
+       }
+      ]
+     }
+    ],
+    "camera": {
+     "fov": 60,
+     "keys": [
+      {
+       "f": 0,
+       "pos": [
+        5.68,
+        9.6,
+        10.68
+       ],
+       "target": [
+        0,
+        3.6,
+        0
+       ],
+       "ease": "easeInOutQuad"
+      },
+      {
+       "f": 89,
+       "pos": [
+        11.5,
+        9.6,
+        3.74
+       ],
+       "target": [
+        0,
+        3.6,
+        0
+       ],
+       "ease": "linear"
+      }
+     ]
+    },
+    "shadow": {
+     "focus": [
+      0,
+      0,
+      0
+     ],
+     "extent": 20
+    }
+   },
+   {
+    "id": "04_lua",
+    "frames": 45,
+    "set": "fireStreet",
+    "setParams": {
+     "flames": true,
+     "houses": {
+      "lit": 0.8
+     }
+    },
+    "look": "DUSK_MAGENTA",
+    "actors": [
+     {
+      "character": "ba",
+      "pos": [
+       -4.5,
+       1.2
+      ],
+      "yaw": 30,
+      "faces": [
+       {
+        "f": 0,
+        "v": "blank"
+       }
+      ]
+     }
+    ],
+    "camera": {
+     "fov": 50,
+     "keys": [
+      {
+       "f": 0,
+       "pos": [
+        8.01,
+        9,
+        11.94
+       ],
+       "target": [
+        -3.5,
+        2.8,
+        -4.5
+       ],
+       "ease": "easeInOutQuad"
+      },
+      {
+       "f": 44,
+       "pos": [
+        13.88,
+        9,
+        5.53
+       ],
+       "target": [
+        -3.5,
+        2.8,
+        -4.5
+       ],
+       "ease": "linear"
+      }
+     ]
+    },
+    "shadow": {
+     "focus": [
+      -4,
+      0,
+      -2
+     ],
+     "extent": 24
+    }
+   },
+   {
+    "id": "05_trung",
+    "frames": 40,
+    "set": "fireStreet",
+    "setParams": {
+     "flames": true,
+     "houses": {
+      "lit": 0.6
+     }
+    },
+    "look": "DUSK_MAGENTA",
+    "actors": [
+     {
+      "character": "bin",
+      "pos": [
+       0,
+       0
+      ],
+      "yaw": 8,
+      "faces": [
+       {
+        "f": 0,
+        "v": "worried"
+       },
+       {
+        "f": 26,
+        "v": "blank"
+       }
+      ]
+     }
+    ],
+    "camera": {
+     "fov": 40,
+     "keys": [
+      {
+       "f": 0,
+       "pos": [
+        -6.4,
+        4.5,
+        8.6
+       ],
+       "target": [
+        0,
+        3.75,
+        0
+       ]
+      },
+      {
+       "f": 39,
+       "pos": [
+        -4.6,
+        4.7,
+        7.6
+       ],
+       "target": [
+        0,
+        3.8,
+        0
+       ]
+      }
+     ]
+    },
+    "shadow": {
+     "focus": [
+      0,
+      0,
+      0
+     ],
+     "extent": 14
+    }
+   },
+   {
+    "id": "06_giu",
+    "frames": 20,
+    "set": "fireStreet",
+    "setParams": {
+     "flames": true,
+     "houses": {
+      "lit": 0.6
+     }
+    },
+    "look": "DUSK_MAGENTA",
+    "actors": [
+     {
+      "character": "bin",
+      "pos": [
+       0,
+       0
+      ],
+      "yaw": 8,
+      "faces": [
+       {
+        "f": 0,
+        "v": "blank"
+       }
+      ]
+     }
+    ],
+    "camera": {
+     "fov": 36,
+     "keys": [
+      {
+       "f": 0,
+       "pos": [
+        -4.6,
+        4.7,
+        7.6
+       ],
+       "target": [
+        0,
+        3.8,
+        0
+       ]
+      },
+      {
+       "f": 19,
+       "pos": [
+        -4.4,
+        5.3,
+        9.8
+       ],
+       "target": [
+        0,
+        3.6,
+        0
+       ]
+      }
+     ]
+    },
+    "shadow": {
+     "focus": [
+      0,
+      0,
+      0
+     ],
+     "extent": 14
+    }
+   }
+  ],
+  "cast": {
+   "bin": {
+    "skin": "#d9a27a",
+    "hair": {
+     "style": "sidePart",
+     "color": "#241c16"
+    },
+    "outfit": {
+     "torso": {
+      "kind": "plain",
+      "color": "#3f6fa8"
+     },
+     "sleeves": {
+      "color": "#3f6fa8",
+      "length": 0.55,
+      "cuff": "#d8d2c4"
+     },
+     "legs": {
+      "color": "#2a3446",
+      "shoes": "#12101a"
+     }
+    }
+   },
+   "ma": {
+    "skin": "#c68f6a",
+    "hair": {
+     "style": "bob",
+     "color": "#1d1a1a"
+    },
+    "outfit": {
+     "torso": {
+      "kind": "coat",
+      "color": "#6f3a63",
+      "trim": "#d9c48f"
+     },
+     "sleeves": {
+      "color": "#6f3a63",
+      "length": 1
+     },
+     "legs": {
+      "color": "#33283a",
+      "shoes": "#1a1520"
+     }
+    }
+   },
+   "ba": {
+    "skin": "#b98562",
+    "hair": {
+     "style": "bun",
+     "color": "#e6e2da"
+    },
+    "outfit": {
+     "torso": {
+      "kind": "plain",
+      "color": "#cfc6b4"
+     },
+     "sleeves": {
+      "color": "#cfc6b4",
+      "length": 1
+     },
+     "legs": {
+      "color": "#4a443c",
+      "shoes": "#2a2622"
+     }
+    }
+   },
+   "truong": {
+    "skin": "#f0d0b0",
+    "hair": {
+     "style": "beanie",
+     "color": "#3b3b3f"
+    },
+    "outfit": {
+     "torso": {
+      "kind": "coat",
+      "color": "#3d5a3a",
+      "trim": "#c8a24a"
+     },
+     "sleeves": {
+      "color": "#3d5a3a",
+      "length": 1
+     },
+     "legs": {
+      "color": "#2c2a26",
+      "shoes": "#1a1814"
+     }
+    }
+   },
+   "ren": {
+    "skin": "#8a5a3a",
+    "hair": {
+     "style": "spikyTop",
+     "color": "#1c1a1a"
+    },
+    "outfit": {
+     "torso": {
+      "kind": "plaid",
+      "color": "#b5532a",
+      "color2": "#7a2f1c"
+     },
+     "sleeves": {
+      "color": "#b5532a",
+      "length": 0.45
+     },
+     "legs": {
+      "color": "#2b2726",
+      "shoes": "#151313"
+     }
+    }
+   },
+   "banh": {
+    "skin": "#e8b98f",
+    "hair": {
+     "style": "ponytail",
+     "color": "#4a3a2a"
+    },
+    "outfit": {
+     "torso": {
+      "kind": "stripes",
+      "color": "#8fb06a",
+      "color2": "#e8e2c8",
+      "bands": 5
+     },
+     "sleeves": {
+      "color": "#8fb06a",
+      "length": 0.6
+     },
+     "legs": {
+      "color": "#5a4a3a",
+      "shoes": "#2a2420"
+     }
+    }
+   }
+  }
+ },
+ "captions": [],
+ "audio": null
+}
