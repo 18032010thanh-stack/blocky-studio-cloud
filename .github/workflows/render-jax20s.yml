@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: jax20s-render
-  cancel-in-progress: false
+  cancel-in-progress: ${{ contains(github.event.head_commit.message, '[jax20s hd]') }}
 
 jobs:
   preflight:
@@ -34,6 +34,11 @@ jobs:
           MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           set -euo pipefail
+          # User requested a single full-resolution render; QA the actual delivery.
+          if [[ "$MESSAGE" == *'[jax20s hd]'* ]]; then
+            echo stage=hd >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [[ "$MESSAGE" != *'[jax20s final]'* ]]; then
             echo stage=preview >> "$GITHUB_OUTPUT"
             exit 0
