@@ -1,0 +1,153 @@
+name: JAX20S - Node cloud render
+
+on:
+  push:
+    branches: [jax20s-render]
+    paths:
+      - projects/jax20s/**
+      - .github/workflows/render-jax20s.yml
+      - bat10s_cloud_ready.zip
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: jax20s-render
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      stage: ${{ steps.gate.outputs.stage }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check preview approval before final
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+          if [[ "$MESSAGE" != *'[jax20s final]'* ]]; then
+            echo stage=preview >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          a=projects/jax20s/approval.json
+          sha=$(jq -er '.preview_sha | strings | select(test("^[0-9a-f]{40}$"))' "$a")
+          run=$(jq -er '.preview_run | numbers | select(. > 0 and . == floor)' "$a")
+          jq -e '.visual_qa == "pass"' "$a"
+          git merge-base --is-ancestor "$sha" "$GITHUB_SHA"
+          git diff --exit-code "$sha" "$GITHUB_SHA" -- bat10s_cloud_ready.zip projects/jax20s .github/workflows/render-jax20s.yml ':!projects/jax20s/approval.json'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e --arg sha "$sha" '.head_sha == $sha and .head_branch == "jax20s-render" and .conclusion == "success" and .path == ".github/workflows/render-jax20s.yml"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts?name=jax20s-preview" | jq -e 'any(.artifacts[]; .name == "jax20s-preview" and (.expired | not))'
+          echo stage=final >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Reconstruct and validate exact JAX20S project
+        env:
+          STAGE: ${{ steps.gate.outputs.stage }}
+        run: |
+          set -euo pipefail
+          python3 projects/jax20s/prepare.py
+          cd "$RUNNER_TEMP/jax20s"
+          npm ci --no-audit --no-fund
+          npx --no-install tsc --noEmit
+          npx --no-install tsx scripts/validate.ts final.json
+          npx --no-install tsx scripts/validate.ts render-props.json
+
+  render:
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        part: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    env:
+      STAGE: ${{ needs.preflight.outputs.stage }}
+      PART: ${{ matrix.part }}
+      REMOTION_CONCURRENCY: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare verified source
+        run: |
+          python3 projects/jax20s/prepare.py
+          cd "$RUNNER_TEMP/jax20s"
+          npm ci --no-audit --no-fund
+      - name: Install Chromium dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libnss3 libnspr4 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 fonts-dejavu-core ffmpeg
+      - name: Render 30 original timeline frames
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/jax20s"
+          mkdir -p "$RUNNER_TEMP/jax-parts"
+          first=$((PART*30))
+          last=$((first+29))
+          name=$(printf 'part-%02d.mp4' "$PART")
+          npx --no-install remotion render src/index.ts Final "$RUNNER_TEMP/jax-parts/$name" --props=render-props.json --frames="$first-$last" --gl=swangle --concurrency=1 --image-format=jpeg
+          ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of default=nw=1:nk=1 "$RUNNER_TEMP/jax-parts/$name" | grep -x 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jax-part-${{ matrix.part }}
+          path: ${{ runner.temp }}/jax-parts/*.mp4
+          if-no-files-found: error
+          retention-days: 7
+
+  assemble:
+    needs: [preflight, render]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      STAGE: ${{ needs.preflight.outputs.stage }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: jax-part-*
+          path: parts
+          merge-multiple: true
+      - name: Assemble and verify 600 frames
+        run: |
+          set -euo pipefail
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+          mkdir delivery
+          for i in $(seq 0 19); do
+            f=$(printf 'parts/part-%02d.mp4' "$i")
+            test -s "$f"
+            printf "file '%s'\n" "$f" >> concat.txt
+          done
+          ffmpeg -v error -f concat -safe 0 -i concat.txt -an -c:v libx264 -crf 19 -preset veryfast -pix_fmt yuv420p -movflags +faststart "delivery/$STAGE.mp4"
+          ffprobe -v error -show_streams -show_format -of json "delivery/$STAGE.mp4" > delivery/ffprobe.json
+          python3 - <<'PY'
+          import json,os
+          from fractions import Fraction
+          j=json.load(open("delivery/ffprobe.json"))
+          v=next(x for x in j["streams"] if x["codec_type"]=="video")
+          size=(360,640) if os.environ["STAGE"]=="preview" else (720,1280)
+          assert (v["width"],v["height"])==size
+          assert Fraction(v["avg_frame_rate"])==30 and int(v["nb_frames"])==600 and v["codec_name"]=="h264"
+          assert abs(float(j["format"]["duration"])-20)<0.05
+          assert not any(x["codec_type"]=="audio" for x in j["streams"])
+          PY
+          ffmpeg -v error -i "delivery/$STAGE.mp4" -vf "select='eq(n,0)+eq(n,22)+eq(n,44)+eq(n,45)+eq(n,97)+eq(n,149)+eq(n,150)+eq(n,240)+eq(n,329)+eq(n,330)+eq(n,390)+eq(n,449)+eq(n,450)+eq(n,495)+eq(n,539)+eq(n,540)+eq(n,570)+eq(n,599)',scale=180:320,tile=3x6" -frames:v 1 delivery/qa-six-shots.jpg
+          (cd delivery && sha256sum "$STAGE.mp4" > video.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jax20s-${{ needs.preflight.outputs.stage }}
+          path: delivery/
+          if-no-files-found: error
+          retention-days: 7
