@@ -76,6 +76,10 @@ jobs:
               if z.testzip() is not None:
                   raise SystemExit("Corrupt archive")
               z.extractall(root)
+          # Another episode and its recording are not BAT10S inputs.
+          # Keep the committed ZIP intact; isolate only the audited BAT10S runtime.
+          for extra in ("public/audio/bat_sut.wav", "projects/bat_sut_open10/final.json"):
+              (root/extra).unlink(missing_ok=True)
           files = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
           selected = [n for n in files if n.startswith(("src/", "public/", "data/", "scripts/")) or n in {"package.json", "package-lock.json", "tsconfig.json", "remotion.config.ts", "projects/bat10s/final.json"}]
           manifest = "".join(n + "\t" + hashlib.sha256((root/n).read_bytes()).hexdigest() + "\n" for n in selected)
