@@ -58,7 +58,7 @@ jobs:
           mkdir -p out
           npx --no-install remotion render src/index.ts Final "out/$EP.mp4" \
             --props="projects/bundle/$EP.json" --gl=swangle --concurrency=2 \
-            --image-format=jpeg --crf=18
+            --image-format=jpeg --crf=18 --timeout=180000 --overwrite
       - name: Verify episode frame count
         working-directory: series
         run: |
