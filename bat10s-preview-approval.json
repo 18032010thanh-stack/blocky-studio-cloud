@@ -1,0 +1,18 @@
+{
+  "preview_sha": "c926936004855f14f977fee296dab921db177a63",
+  "preview_run": 46898775205,
+  "visual_qa": "pass",
+  "qa_evidence": {
+    "artifact_id": 15612999378,
+    "samples": "18 shot frames and 40 quarter-second samples",
+    "checks": [
+      "opening face fully visible",
+      "grandmother visible in shot 4",
+      "300 frames",
+      "30 fps",
+      "10 seconds",
+      "video SHA-256 verified"
+    ],
+    "scope": "sampled visual review; no full-motion playback claim"
+  }
+}
