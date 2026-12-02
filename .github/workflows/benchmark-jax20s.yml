@@ -1,0 +1,183 @@
+name: JAX20S - HD concurrency benchmark
+
+on:
+  push:
+    branches: [jax20s-benchmark]
+    paths:
+      - .github/workflows/benchmark-jax20s.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jax20s-benchmark
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      STAGE: hd
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build verified reusable runtime once
+        run: |
+          set -euo pipefail
+          t0=$(date +%s)
+          python3 projects/jax20s/prepare.py
+          cd "$RUNNER_TEMP/jax20s"
+          npm ci --no-audit --no-fund
+          npx --no-install tsc --noEmit
+          npx --no-install tsx scripts/validate.ts render-props.json
+          mkdir -p "$RUNNER_TEMP/reusable"
+          tar -czf "$RUNNER_TEMP/reusable/runtime.tar.gz" .
+          cd "$RUNNER_TEMP/reusable"
+          sha256sum runtime.tar.gz > runtime.sha256
+          printf '{"prepare_seconds":%s,"archive_bytes":%s}\n' "$(( $(date +%s)-t0 ))" "$(stat -c %s runtime.tar.gz)" > prepare.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jax-bench-runtime
+          path: ${{ runner.temp }}/reusable/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 3
+
+  benchmark:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        threads: [1,2,4]
+        sample: [hook,fire]
+    env:
+      REMOTION_CONCURRENCY: ${{ matrix.threads }}
+      SAMPLE: ${{ matrix.sample }}
+    steps:
+      - name: Start setup timer
+        run: |
+          echo "SETUP_START=$(date +%s)" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/bench-output"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: jax-bench-runtime
+          path: ${{ runner.temp }}/reusable
+      - name: Restore dependencies and install only missing system libraries
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/reusable"
+          sha256sum -c runtime.sha256
+          mkdir -p "$RUNNER_TEMP/jax20s"
+          tar -xzf runtime.tar.gz -C "$RUNNER_TEMP/jax20s"
+          missing=()
+          for p in libnss3 libnspr4 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 fonts-dejavu-core ffmpeg time; do
+            if ! dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -qx 'install ok installed'; then missing+=("$p"); fi
+          done
+          if (( ${#missing[@]} )); then
+            sudo apt-get -o Acquire::Retries=2 update -qq
+            sudo apt-get install -y --no-install-recommends "${missing[@]}"
+          fi
+          echo "SETUP_SECONDS=$(( $(date +%s)-SETUP_START ))" >> "$GITHUB_ENV"
+          nproc > "$RUNNER_TEMP/bench-output/cpu.txt"
+          free -b > "$RUNNER_TEMP/bench-output/memory.txt"
+      - name: Render identical 30-frame sample and measure
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/jax20s"
+          out="$RUNNER_TEMP/bench-output"
+          if [[ "$SAMPLE" == hook ]]; then frames=0-29; else frames=330-359; fi
+          export FRAMES="$frames"
+          t0=$(date +%s%N)
+          set +e
+          /usr/bin/time -v -o "$out/time.txt" npx --no-install remotion render src/index.ts Final "$out/sample.mp4" --props=render-props.json --frames="$frames" --gl=swangle --concurrency="$REMOTION_CONCURRENCY" --image-format=jpeg > "$out/render.log" 2>&1
+          rc=$?
+          set -e
+          export RENDER_NS="$(( $(date +%s%N)-t0 ))" RENDER_RC="$rc"
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          out=pathlib.Path(os.environ["RUNNER_TEMP"])/"bench-output"
+          t=(out/"time.txt").read_text(errors="replace") if (out/"time.txt").exists() else ""
+          rss=re.search(r"Maximum resident set size \(kbytes\):\s*(\d+)",t)
+          sec=int(os.environ["RENDER_NS"])/1e9
+          metrics=dict(sample=os.environ["SAMPLE"],frames=os.environ["FRAMES"],threads=int(os.environ["REMOTION_CONCURRENCY"]),setup_seconds=int(os.environ["SETUP_SECONDS"]),render_seconds=round(sec,3),effective_fps=round(30/sec,3) if os.environ["RENDER_RC"]=="0" else None,exit_code=int(os.environ["RENDER_RC"]),process_tree_max_rss_kib=int(rss.group(1)) if rss else None)
+          (out/"metrics.json").write_text(json.dumps(metrics,indent=2))
+          print(json.dumps(metrics))
+          PY
+          if (( rc != 0 )); then tail -n 60 "$out/render.log"; exit "$rc"; fi
+          ffprobe -v error -show_streams -show_format -of json "$out/sample.mp4" > "$out/ffprobe.json"
+          python3 - <<'PY'
+          import os,json,pathlib
+          from fractions import Fraction
+          o=pathlib.Path(os.environ["RUNNER_TEMP"])/"bench-output"
+          j=json.loads((o/"ffprobe.json").read_text())
+          v=next(x for x in j["streams"] if x["codec_type"]=="video")
+          assert (v["width"],v["height"],int(v["nb_frames"]))==(720,1280,30)
+          assert Fraction(v["avg_frame_rate"])==30 and v["codec_name"]=="h264"
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: jax-bench-${{ matrix.sample }}-c${{ matrix.threads }}
+          path: ${{ runner.temp }}/bench-output/
+          if-no-files-found: warn
+          retention-days: 7
+
+  report:
+    if: always()
+    needs: [prepare, benchmark]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: jax-bench-*
+          path: results
+      - name: Compare output quality and summarize timings
+        run: |
+          set -euo pipefail
+          mkdir -p report
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+          python3 - <<'PY'
+          import json, os, pathlib, re, subprocess
+          r=pathlib.Path("results")
+          rows=[]
+          for s in ("hook","fire"):
+              base=r/f"jax-bench-{s}-c1"/"sample.mp4"
+              for c in (1,2,4):
+                  p=r/f"jax-bench-{s}-c{c}"
+                  m=p/"metrics.json"
+                  row=json.loads(m.read_text()) if m.exists() else {"sample":s,"threads":c,"error":"missing metrics"}
+                  video=p/"sample.mp4"
+                  row["ssim_vs_c1"]=None
+                  if base.exists() and video.exists() and (p/"ffprobe.json").exists() and row.get("exit_code")==0:
+                      x=subprocess.run(["ffmpeg","-hide_banner","-i",str(base),"-i",str(video),"-lavfi","ssim","-f","null","-"],capture_output=True,text=True)
+                      scores=re.findall(r"All:([0-9.]+)",x.stderr)
+                      if x.returncode==0 and scores: row["ssim_vs_c1"]=float(scores[-1])
+                  rows.append(row)
+          prep=r/"jax-bench-runtime"/"prepare.json"
+          data={"shared_setup":json.loads(prep.read_text()) if prep.exists() else None,"samples":rows,"notes":"RSS is GNU time maximum RSS, not total concurrent browser memory. SSIM is sample comparison, not full-video QA. No production settings are automatically changed."}
+          pathlib.Path("report/results.json").write_text(json.dumps(data,indent=2))
+          lines=["# JAX20S HD benchmark","","| Sample | Threads | Setup s | Render s | Effective fps | SSIM vs c1 | Exit |","|---|---:|---:|---:|---:|---:|---:|"]
+          for x in rows: lines.append("| "+" | ".join(str(x.get(k,"—")) for k in ("sample","threads","setup_seconds","render_seconds","effective_fps","ssim_vs_c1","exit_code"))+" |")
+          lines+=["","Shared runtime preparation: "+str(data["shared_setup"]),"","No production configuration is changed automatically."]
+          summary="\n".join(lines)+"\n"
+          pathlib.Path("report/summary.md").write_text(summary)
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:f.write(summary)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jax20s-benchmark-report
+          path: report/
+          if-no-files-found: error
+          retention-days: 7
