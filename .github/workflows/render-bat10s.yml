@@ -86,10 +86,10 @@ jobs:
           digest = hashlib.sha256(manifest.encode()).hexdigest()
           (report/"inventory.txt").write_text("\n".join(files)+"\n", encoding="utf-8")
           (report/"runtime-sha256.tsv").write_text(manifest, encoding="utf-8")
-          (report/"audit.json").write_text(json.dumps({"runtime_files": len(selected), "runtime_manifest_sha256": digest, "expected": "9414f3dc67a2995aa79cae3f021f3eab3cade2a3504a594ac498f526a73f754c"}, indent=2))
-          if len(selected) != 63 or digest != "9414f3dc67a2995aa79cae3f021f3eab3cade2a3504a594ac498f526a73f754c":
+          (report/"audit.json").write_text(json.dumps({"runtime_files": len(selected), "runtime_manifest_sha256": digest, "expected": "2656fd023a6e942aca074b6b9683ee8f054e97e043d489b0aeefb694e8ed67bc"}, indent=2))
+          if len(selected) != 64 or digest != "2656fd023a6e942aca074b6b9683ee8f054e97e043d489b0aeefb694e8ed67bc":
               raise SystemExit("Runtime does not match the locally reviewed handoff; inspect source audit before executing.")
-          print("Verified 63 runtime files against reviewed handoff.")
+          print("Verified 64 runtime files against reviewed handoff.")
           # The handoff omitted root params, but contains the original template copies.
           # Verify those exact files before restoring the required import paths.
           import shutil
