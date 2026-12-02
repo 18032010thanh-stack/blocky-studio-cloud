@@ -90,6 +90,23 @@ jobs:
           if len(selected) != 63 or digest != "9414f3dc67a2995aa79cae3f021f3eab3cade2a3504a594ac498f526a73f754c":
               raise SystemExit("Runtime does not match the locally reviewed handoff; inspect source audit before executing.")
           print("Verified 63 runtime files against reviewed handoff.")
+          # The handoff omitted root params, but contains the original template copies.
+          # Verify those exact files before restoring the required import paths.
+          import shutil
+          defaults = {
+              "plaza_defaults.json": "5ab9021ed3cbee3263ea48e6f6d76295324a199bb44d7983fe8c39e011c23af2",
+              "aerial_defaults.json": "e2d40c003cfd940aea4d8657cfbad7e9490213cf2dcb8da73d65b2a96a971178",
+          }
+          (root/"params").mkdir(exist_ok=True)
+          for filename, expected in defaults.items():
+              original = root/"skill/blocky-3d-story-video/template/params"/filename
+              if hashlib.sha256(original.read_bytes()).hexdigest() != expected:
+                  raise SystemExit("Original template checksum mismatch: " + filename)
+              dest = root/"params"/filename
+              if dest.exists() and hashlib.sha256(dest.read_bytes()).hexdigest() != expected:
+                  raise SystemExit("Existing preset differs: " + filename)
+              shutil.copyfile(original, dest)
+              print("Restored original preset:", filename)
           PY
           sha256sum bat10s_cloud_ready.zip
 
