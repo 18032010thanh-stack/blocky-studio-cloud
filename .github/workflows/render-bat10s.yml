@@ -145,12 +145,28 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/bat10s"
           mkdir -p "$RUNNER_TEMP/bat10s-delivery"
-          props=projects/bat10s/final.json
-          if [[ "$STAGE" == preview ]]; then
-            # Use identical timeline, camera, cast, and engine at half resolution.
-            node -e 'const fs=require("fs"); const p=JSON.parse(fs.readFileSync(process.argv[1],"utf8")); p.shots.width=360; p.shots.height=640; fs.writeFileSync("projects/bat10s/preview.json",JSON.stringify(p));' "$props"
-            props=projects/bat10s/preview.json
-          fi
+          # Apply the same camera-only QA correction for preview and final.
+          # The committed source ZIP and engine remain unchanged.
+          node - <<'JS'
+          const fs = require("node:fs");
+          const p = JSON.parse(fs.readFileSync("projects/bat10s/final.json","utf8"));
+          const shots = p.shots.shots;
+          const first = shots[0], second = shots[1], wide = shots[3];
+          if (first.id !== "01_mat" || second.id !== "02_mo" || wide.id !== "04_lua") throw new Error("Unexpected episode");
+          // Frame the full face and hair; match the start of the pull-back.
+          first.camera.keys[0].pos[1] = 4.6;
+          first.camera.keys[0].target[1] = 4.55;
+          first.camera.keys[1].pos[1] = 4.55;
+          first.camera.keys[1].target[1] = 4.55;
+          second.camera.keys[0].pos = [...first.camera.keys[1].pos];
+          second.camera.keys[0].target = [...first.camera.keys[1].target];
+          // Aim wide orbit between the grandmother and the flames, not beyond her.
+          for (const key of wide.camera.keys) key.target = [-4.5, 2.8, 0.3];
+          if (process.env.STAGE === "preview") { p.shots.width = 360; p.shots.height = 640; }
+          fs.writeFileSync("projects/bat10s/render-props.json", JSON.stringify(p, null, 2));
+          JS
+          props=projects/bat10s/render-props.json
+          cp "$props" "$RUNNER_TEMP/bat10s-delivery/render-props.json"
           npx --no-install remotion render src/index.ts Final "$RUNNER_TEMP/bat10s-delivery/$STAGE.mp4" \
             --props="$props" --gl=swangle --concurrency="$REMOTION_CONCURRENCY" --image-format=jpeg
 
