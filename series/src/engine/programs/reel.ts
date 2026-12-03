@@ -97,6 +97,15 @@ const buildShot = (e: Engine, spec: ShotSpec, start: number, index: number, CAST
         const t = path && STRIDE[c.clip] ? (dist / STRIDE[c.clip]) * (clips.get(c.clip).period ?? 20) : local - c.at;
         Object.assign(pose, evalClip(c.clip, t));
       }
+// every character keeps moving: a slow breath, a weight shift and small head drift layered over the clips, so no
+// actor ever freezes between cuts (camera.md rule 4 read through the body; the user wants characters always moving)
+const it = local / 30, iph = hash01(ai * 31 + 7, seed) * 6.283;
+pose.torsoPitch = (pose.torsoPitch ?? 0) + 1.3 * Math.sin(it * 1.9 + iph);
+pose.headYaw = (pose.headYaw ?? 0) + 2.3 * Math.sin(it * 1.55 + iph * 1.7);
+pose.headPitch = (pose.headPitch ?? 0) + 0.9 * Math.sin(it * 2.7 + iph * 0.6);
+pose["L.shoulderPitch"] = (pose["L.shoulderPitch"] ?? 0) + 2.2 * Math.sin(it * 1.75 + iph * 0.9);
+pose["R.shoulderPitch"] = (pose["R.shoulderPitch"] ?? 0) + 2.2 * Math.sin(it * 1.6 + iph * 1.3);
+pose.rootY = (pose.rootY ?? 0) + 0.035 * Math.sin(it * 3.1 + iph);
       const k = Math.ceil(local);                                   // faces change on whole frames
       const word = (a.talk ?? []).find(([f0, f1]) => k >= f0 && k < f1);
       const mouth = word ? TALK[(Math.floor((k - word[0]) / 3) + (word[1] - word[0] > 9 ? 0 : 1)) % TALK.length] : undefined;

@@ -30,6 +30,18 @@ export const evalCamera = (cam: THREE.PerspectiveCamera, spec: CameraSpec, f: nu
   cam.position.setFromSpherical(s).add(tgt);
   cam.up.set(0, 1, 0);
   cam.lookAt(tgt);
+ // a camera is never completely still: a slow seeded creep along the view (inward when close, outward when wide)
+ // plus a small lateral drift, added on top of the keyed move, so even a "hold" is still moving on the cut frame
+ // (camera.md rules 4 and 6: always slightly alive, never ease to a stop)
+ const ts = f / 30, alive = (seed % 1000) * 0.006283;
+ const dNow = cam.position.distanceTo(tgt);
+ const creep = (dNow < 5.2 ? -0.11 : 0.16) * ts;
+ // a constant-speed slide never stalls (a sine stops at its extremes, which reads as a freeze on those frames)
+ const slide = 0.075 * ts, bob = 0.02 * Math.sin(ts * 2.3 + alive);
+ const dirv = cam.getWorldDirection(new THREE.Vector3());
+ const rightv = new THREE.Vector3().crossVectors(dirv, cam.up).normalize();
+ cam.position.addScaledVector(dirv, creep).addScaledVector(rightv, slide).addScaledVector(cam.up, bob);
+ cam.lookAt(tgt.clone().addScaledVector(rightv, slide * 0.5));
 
   // shake: an offset drawn for every whole frame; sub-frame samples slide between consecutive offsets, so shaken
   // frames smear (the reference shows motion blur along the shake direction)

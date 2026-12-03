@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { rubbleMaterial } from "../tex/relief";
 import { noiseCanvas, toTexture } from "../tex/textures";
 import { vfx, type Vfx } from "../vfx";
+import { rng } from "../core/rng";
 
 export type CourtyardParams = {
   stone: string; stoneDark: string; mortar: string; floor: string; floorDark: string;
@@ -109,6 +110,33 @@ export const buildCourtyard = (scene: THREE.Scene, p: CourtyardParams, seed: num
       scene.add(leaf);
     }
   }
+// the town beyond the walls: gable roofs rising over the battlements on both sides, and a keep behind the gate —
+// the set stops reading as one wall in a void and starts reading as a castle inside a town
+const town = rng(seed + 401);
+const townWall = new THREE.MeshStandardMaterial({ color: p.stoneDark, roughness: 0.95 });
+for (const sx of [-1, 1]) for (let k = 0; k < 6; k++) {
+const w = 10 + town() * 8, hh = 12 + town() * 8, d = 10 + town() * 4;
+const x = sx * (W / 2 + 14 + town() * 18), zz = z + 54 - k * 17 - town() * 6;
+const body = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), townWall);
+body.position.set(x, hh / 2, zz);
+const rf = new THREE.Mesh(new THREE.ConeGeometry(Math.SQRT1_2, 1, 4), roofMat);
+rf.rotation.y = Math.PI / 4;
+const holder = new THREE.Group();
+holder.add(rf);
+holder.scale.set(w * 1.1, hh * 0.42, d * 1.1);
+holder.position.set(x, hh + hh * 0.21, zz);
+scene.add(shadow(body), shadow(holder));
+}
+const keep = new THREE.Mesh(new THREE.BoxGeometry(20, 38, 18), back);
+keep.position.set(10, 19, z - 30);
+const keepRoof = new THREE.Mesh(new THREE.ConeGeometry(Math.SQRT1_2, 1, 4), roofMat);
+keepRoof.rotation.y = Math.PI / 4;
+const keepHolder = new THREE.Group();
+keepHolder.add(keepRoof);
+keepHolder.scale.set(23, 14, 21);
+keepHolder.position.set(10, 45, z - 30);
+scene.add(shadow(keep), shadow(keepHolder));
+for (let k = 0; k < 7; k++) { const m = new THREE.Mesh(new THREE.BoxGeometry(2.4, 2.2, 18), back); m.position.set(10 - 9 + k * 3, 39.1, z - 30); scene.add(shadow(m)); }
 // torches on the wall either side of the gate
   if (!p.torches) return [];
   return [-7.5, 7.5, -16.5, 16.5].map((x, i) => {

@@ -74,4 +74,42 @@ export const buildNightField = (scene: THREE.Scene, p: NightFieldParams) => {
     for (const m of [plank, ...legs, roll, brush, ink]) { m.castShadow = true; m.receiveShadow = true; scene.add(m); }
   }
 
+// the near village: a second, closer row of houses and a broken dry-stone wall between the field and the horizon,
+// so a wide shot reads as a place with depth instead of a flat backdrop (the reference always has a second layer)
+const nv = rng(h.seed + 91);
+for (let i = 0; i < 9; i++) {
+const w = 8 + nv() * 7, d = 7 + nv() * 5, hh = 7 + nv() * 6;
+const x = ((i + 0.5) / 9 - 0.5) * 150 + (nv() - 0.5) * 14, z = -34 - nv() * 26;
+const body = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), wall);
+body.position.set(x, hh / 2, z);
+const rf = new THREE.Mesh(pyramid, roof);
+rf.rotation.y = Math.PI / 4;
+const holder = new THREE.Group();
+holder.add(rf);
+holder.scale.set(w * 1.1, hh * 0.5, d * 1.1);
+holder.position.set(x, hh + hh * 0.25, z);
+scene.add(body, holder);
+body.castShadow = true; body.receiveShadow = true;
+const cols = Math.max(2, Math.round(w / 4)), rows = Math.max(1, Math.round(hh / 5));
+for (let a = 0; a < cols; a++) for (let b = 0; b < rows; b++) {
+const win = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.7), nv() < 0.22 ? lit : dark);
+win.position.set(x + ((a + 0.5) / cols - 0.5) * w * 0.78, ((b + 0.6) / rows) * hh * 0.8, z + d / 2 + 0.06);
+scene.add(win);
+}
+}
+// a low wall with a gap where the path runs, and a handful of fence posts
+const wallMat = new THREE.MeshStandardMaterial({ color: p.ground.straw, roughness: 0.95 });
+for (const [xa, xb] of [[-62, -5], [5, 62]]) {
+const seg = new THREE.Mesh(new THREE.BoxGeometry(xb - xa, 1.8, 1.2), wallMat);
+seg.position.set((xa + xb) / 2, 0.9, -27);
+seg.castShadow = true; seg.receiveShadow = true;
+scene.add(seg);
+}
+const post = new THREE.MeshStandardMaterial({ color: "#2a1c14", roughness: 0.9 });
+for (let i = -6; i <= 6; i++) {
+if (Math.abs(i) < 2) continue;
+const b = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.2, 0.22), post);
+b.position.set(i * 4.2, 1.6, -24);
+scene.add(b);
+}
 };

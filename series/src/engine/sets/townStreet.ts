@@ -157,7 +157,28 @@ export const buildTownStreet = (scene: THREE.Scene, p: TownStreetParams) => {
     }
   }
 
-  if (p.kerb) {
+  // a back row behind each facade row: dimmer, taller houses up the hill, so the street has a skyline and the wide
+// shots no longer end on a single flat wall of houses
+const backWall = new THREE.MeshStandardMaterial({ color: h.wallDark, roughness: 0.95 });
+for (const s of h.sides) {
+const sx = s === "left" ? -1 : 1, hx = s === "right" ? h.rightX ?? h.x : h.x;
+let z = (s === "right" ? h.rightZ0 ?? h.z0 : h.z0) - 6;
+while (z > h.z1) {
+const w = h.width[0] + r() * (h.width[1] - h.width[0]), d = h.depth * (0.9 + r() * 0.4);
+const hh = h.height[1] + 3 + r() * 6, rf = h.roof[0] + r() * (h.roof[1] - h.roof[0]);
+const body = new THREE.Mesh(new THREE.BoxGeometry(d, hh, w), backWall);
+body.position.set(sx * (hx + h.depth * 2.05 + r() * 5), hh / 2, z - w / 2);
+const roof = new THREE.Mesh(gable(), roofMat);
+roof.scale.set(d * 1.06, rf, w * 1.04);
+roof.position.set(body.position.x, hh, z - w / 2);
+const ch = new THREE.Mesh(new THREE.BoxGeometry(1.5, 3 + r() * 3, 1.5), chimney);
+ch.position.set(body.position.x + (r() - 0.5) * d * 0.5, hh + rf * 0.8, z - w / 2 + (r() - 0.5) * w * 0.6);
+scene.add(body, roof, ch);
+body.castShadow = true; body.receiveShadow = true;
+z -= w + h.gap * 2.2;
+}
+}
+if (p.kerb) {
     // a raised pavement from the kerb edge back to the houses; crowds stand on it
     const wPav = Math.max(1.2, h.x + 4 - p.kerb.x);
     const k = new THREE.Mesh(new THREE.BoxGeometry(wPav, p.kerb.height, 1600), new THREE.MeshStandardMaterial({ color: p.kerb.color, roughness: 0.9 }));

@@ -11,6 +11,8 @@ import { looks } from "../src/engine/looks";
 import { sets } from "../src/engine/sets";
 import { clips } from "../src/engine/anim/clips";
 import { vfx } from "../src/engine/vfx";
+import * as THREE from "three";
+import { evalCamera } from "../src/engine/camera/eval";
 
 const files = process.argv.slice(2);
 if (!files.length) files.push("projects/bundle/final.json");
@@ -58,7 +60,27 @@ for (const f of files) {
       if (d < NEAR) errs.push(`${s.id} f${k.f}: the lens is ${d.toFixed(1)} studs from its subject, inside the ${NEAR}-stud close limit`);
       if (d > FAR) errs.push(`${s.id} f${k.f}: ${d.toFixed(1)} studs is past the ${FAR}-stud wide limit`);
     }
-    const dir = ds[ds.length - 1] > ds[0] + 0.3 ? "out" : ds[ds.length - 1] < ds[0] - 0.3 ? "in" : "hold";
+    // the camera never stands still: a keyed dolly of at least half a stud across the shot, the last key landing on
+ // the cut frame, and the evaluated rig still moving on every frame (camera.md rules 4, 5, 6; the user's
+ // "camera không bao giờ không di chuyển"). The engine adds a seeded creep on top of the keys, so a path that
+ // is dead after evaluation means the creep was lost, not that the shot was authored calm.
+ const lastKey = keys[keys.length - 1];
+ if (lastKey.f < s.frames - 1) errs.push(`${s.id}: last camera key is at ${lastKey.f}, the cut is at ${s.frames - 1}`);
+ if (Math.abs(ds[ds.length - 1] - ds[0]) < 0.5) errs.push(`${s.id}: the camera dolly is only ${Math.abs(ds[ds.length - 1] - ds[0]).toFixed(2)} studs (0.5 or more)`);
+ {
+ const probe = new THREE.PerspectiveCamera(s.camera.fov ?? 40, s0.width / s0.height, 0.1, 4000);
+ const seed = s0.shots.indexOf(s) * 7919 + 13;
+ let prev = new THREE.Vector3(1e9, 1e9, 1e9), prevDir = new THREE.Vector3(), still = 0;
+ for (let fr = 0; fr < s.frames; fr++) {
+ evalCamera(probe, s.camera as any, fr, seed);
+ const d = prev.distanceTo(probe.position), w = probe.getWorldDirection(new THREE.Vector3());
+ const turn = fr === 0 ? 0 : (Math.acos(Math.min(1, prevDir.dot(w))) * 180) / Math.PI;
+ if (fr > 0 && d < 0.002 && turn < 0.004) still++;
+ prev.copy(probe.position); prevDir.copy(w);
+ }
+ if (still) errs.push(`${s.id}: the camera stands still on ${still} frames (it must move on every frame)`);
+ }
+ const dir = ds[ds.length - 1] > ds[0] + 0.3 ? "out" : ds[ds.length - 1] < ds[0] - 0.3 ? "in" : "hold";
     rows.push(`${s.id.padEnd(11)} ${String(s.frames).padStart(3)}f  ${ds.map((d) => d.toFixed(1)).join("->")}  ${ROLE(ds[0])} ${dir}`);
   }
   if (errs.length) { console.error(file + "\n" + errs.join("\n")); failed = true; continue; }
